@@ -59,7 +59,11 @@
       const installerLink = $('a[href*="Vectra-Setup"]');
       if (installerSize) installerSize.textContent = `${(installer.size / 1024 / 1024).toFixed(1)} MB · NSIS`;
       if (installerSha) installerSha.textContent = `SHA256 ${installer.sha256}`;
-      if (installerLink) installerLink.href = `${assetRoot}downloads/${installer.file}`;
+      if (installerLink) {
+        installerLink.href = /\.github\.io$/i.test(location.hostname)
+          ? `https://github.com/junxi-hu/vectra/releases/download/v${installer.version}/${encodeURIComponent(installer.file)}`
+          : `${assetRoot}downloads/${installer.file}`;
+      }
     }
   }
 
