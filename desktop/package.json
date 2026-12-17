@@ -1,0 +1,71 @@
+{
+  "name": "vectra-desktop",
+  "productName": "Vectra",
+  "version": "0.2.0",
+  "description": "Vectra 过程式开发环境桌面版",
+  "main": "src/main.cjs",
+  "author": "Vectra Project",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.mjs",
+    "dist:win": "node scripts/build-desktop.mjs",
+    "pack:win": "node scripts/build-desktop.mjs --dir"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "project.vectra.ide",
+    "productName": "Vectra",
+    "copyright": "Copyright © 2026 Vectra Project",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "npmRebuild": false,
+    "electronLanguages": ["zh-CN", "en-US"],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Vectra-Setup-${version}-x64.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "vct",
+        "name": "Vectra.Source",
+        "description": "Vectra 源文件",
+        "role": "Editor"
+      },
+      {
+        "ext": "chi",
+        "name": "Vectra.LegacySource",
+        "description": "Vectra / CHI 旧版源文件",
+        "role": "Editor"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vectra IDE",
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "publish": null
+  }
+}

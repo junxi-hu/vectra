@@ -1,0 +1,30 @@
+# 依赖与构建产物
+**/node_modules/
+**/dist/
+**/renderer/
+**/release/
+**/.build/
+**/.vite/
+website/ide/
+app/
+
+# 官网下载的大文件与校验值（安装包通过 GitHub Release 发布）
+website/downloads/*.exe
+website/downloads/*.zip
+website/downloads/*.sha256.txt
+
+# 测试截图、日志与本地环境
+website/*-check.jpg
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# 本机绝对路径快捷方式
+/打开网页IDE.url
+
+# 编辑器与系统状态
+.vscode/
+.idea/

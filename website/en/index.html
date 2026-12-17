@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Vectra is a procedural language and lightweight IDE for real-time graphics and computation. Download the source, learn the syntax, compare editions, and read release notes." />
+  <meta name="theme-color" content="#f3f5f2" />
+  <title>Vectra — Code in motion</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <script src="../assets/release.js" defer></script>
+  <script src="../assets/site.js" defer></script>
+  <link rel="alternate" hreflang="zh-CN" href="../index.html" />
+  <link rel="alternate" hreflang="en" href="./index.html" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9M18 13v7H4V6h7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-shell">
+      <a class="wordmark" href="#top" aria-label="Vectra home">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M5 7h6l5 12 5-12h6L16 27z"/><path class="mark-cut" d="M11 7h10l-5 12z"/></svg>
+        </span>
+        <span>Vectra</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#download">Download</a>
+        <a href="#learn">Learn</a>
+        <a href="#editions">Editions</a>
+        <a href="#updates">Updates</a>
+      </nav>
+      <div class="language-switch"><a href="../index.html" hreflang="zh-CN">中文</a><span>/</span><strong>EN</strong></div>
+      <div class="nav-actions">
+        <a class="nav-ide" data-ide-link href="../ide/index.html">Open IDE <svg><use href="#i-external"/></svg></a>
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#download">Download</a><a href="#learn">Learn</a><a href="#editions">Editions</a><a href="#updates">Updates</a>
+      <a data-ide-link href="../ide/index.html">Open IDE</a><a href="../index.html" hreflang="zh-CN">中文</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-grid page-shell">
+        <div class="hero-copy">
+          <div class="release-line"><span class="status-square"></span><span>Vectra 0.2 Developer Preview</span><span class="release-line-sep">2026.12</span></div>
+          <h1>Code in motion.<br /> <span class="hero-title-quiet">Build what moves.</span></h1>
+          <p class="hero-lead">A procedural language and a lightweight IDE. Process data with typed arrays, then bring it to life with drawing, audio, and 3D libraries.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#download"><svg><use href="#i-download"/></svg>Download source</a>
+            <a class="button button-secondary" data-ide-link href="../ide/index.html"><svg><use href="#i-code"/></svg>Start in browser</a>
+          </div>
+          <div class="hero-meta">
+            <span><i class="dot dot-blue"></i>Windows / macOS / Linux</span>
+            <span>Node.js 20+</span>
+            <span>No desktop install</span>
+          </div>
+        </div>
+
+        <div class="hero-instrument" aria-label="Vectra live vector field demo">
+          <div class="instrument-head">
+            <div class="instrument-tabs"><span class="active">field.vct</span><span>Output</span></div>
+            <div class="instrument-state"><i></i>LIVE</div>
+          </div>
+          <div class="instrument-screen">
+            <canvas id="vector-demo" aria-hidden="true"></canvas>
+            <div class="screen-axis axis-x">X / 120</div>
+            <div class="screen-axis axis-y">Y / 80</div>
+            <div class="screen-readout"><span>FIELD COUNT</span><strong id="field-count">240</strong></div>
+          </div>
+          <div class="instrument-code">
+            <span class="code-line"><b>let</b> vx: <em>float[]</em> = array(COUNT);</span>
+            <span class="code-line"><b>while</b> (running) { <em>frame</em>(); }</span>
+          </div>
+          <div class="instrument-foot">
+            <span><span class="signal-dot"></span>Isolated worker runtime</span>
+            <span id="demo-fps">60 FPS</span>
+            <span>CANVAS 2D</span>
+          </div>
+        </div>
+      </div>
+      <div class="fact-strip">
+        <div class="page-shell fact-grid">
+          <div><strong>Procedural</strong><span>Functions, loops, and arrays — no object model required</span></div>
+          <div><strong>JIT hot loops</strong><span>Numeric hot loops compiled by V8 JIT</span></div>
+          <div><strong>Contiguous memory</strong><span>Float64Array / Int32Array</span></div>
+          <div><strong>Extensible libraries</strong><span>One registry for manifests, checks, and runtime APIs</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow section page-shell" id="workflow">
+      <div class="section-heading compact-heading">
+        <h2>A short path from source code to pixels.</h2>
+        <p>Edit, inspect, run, and preview in one workspace. Long-running work lives in an isolated thread, so stopping a program never means closing the IDE.</p>
+      </div>
+      <div class="pipeline" aria-label="Vectra build and run pipeline">
+        <div class="pipeline-node"><span>01</span><strong>Write .vct</strong><small>Highlighting and parameter completion</small></div>
+        <i class="pipeline-line"></i>
+        <div class="pipeline-node"><span>02</span><strong>Static analysis</strong><small>Scope, types, and signatures</small></div>
+        <i class="pipeline-line"></i>
+        <div class="pipeline-node"><span>03</span><strong>JIT execution</strong><small>Hot loops and typed arrays</small></div>
+        <i class="pipeline-line"></i>
+        <div class="pipeline-node"><span>04</span><strong>Real-time output</strong><small>Canvas, WebGL, and audio</small></div>
+      </div>
+      <div class="workflow-note">
+        <span class="note-tag">Current status</span>
+        <p>This release uses JavaScript code generation and V8 JIT. Native AOT, automatic SIMD, and parallel computation remain on the roadmap and are not claimed as available.</p>
+        <a href="#updates">View release notes <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+
+    <section class="download-section section" id="download">
+      <div class="page-shell">
+        <div class="section-heading heading-row">
+          <div><span class="section-index">01 / Get Vectra</span><h2>Choose how to start.</h2></div>
+          <p>Get the complete source or run the web IDE instantly.<br />Windows x64 desktop builds are also available.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="download-card download-primary-card">
+            <div class="card-topline"><span class="badge badge-blue">Current release</span><span class="card-version">v0.2.0</span></div>
+            <h3>Source distribution</h3>
+            <p>Includes the language core, IDE, drawing / audio / 3D / input libraries, tests, and launch scripts. Built for local development and extensions.</p>
+            <ul class="check-list">
+              <li><svg><use href="#i-check"/></svg>Complete TypeScript source</li>
+              <li><svg><use href="#i-check"/></svg>Windows launch script</li>
+              <li><svg><use href="#i-check"/></svg>Language tests and production build</li>
+            </ul>
+            <a class="button button-primary download-button" id="source-download" href="../downloads/vectra-ide-0.2.0-source.zip" download>
+              <svg><use href="#i-download"/></svg><span>Download .zip source</span>
+            </a>
+            <div class="download-details"><span id="download-size">Reading archive size</span><span id="download-platform">Cross-platform · Node.js 20+</span></div>
+            <code class="checksum" id="download-sha">Computing SHA256</code>
+          </article>
+
+          <article class="download-card">
+            <div class="card-topline"><span class="badge">No install</span><span class="card-version">Web</span></div>
+            <h3>Web IDE</h3>
+            <p>Write and run in the browser. Files are saved locally in your browser and can be imported or exported as <span class="mono">.vct</span>.</p>
+            <a class="button button-secondary" data-ide-link href="../ide/index.html"><svg><use href="#i-external"/></svg>Open web IDE</a>
+            <div class="card-footnote">Use a modern browser with Web Worker, ES2022, and WebGL support. Browsers require a click before audio can start.</div>
+          </article>
+
+          <article class="download-card download-primary-card">
+            <div class="card-topline"><span class="badge badge-blue">Windows x64</span><span class="card-version">v0.2.0</span></div>
+            <h3>Desktop installer</h3>
+            <p>A native window and file dialogs, with Ctrl+S save, Save As, and <span class="mono">.vct</span> / <span class="mono">.chi</span> file associations.</p>
+            <a class="button button-primary download-button" href="../downloads/Vectra-Setup-0.2.0-x64.exe" download>
+              <svg><use href="#i-download"/></svg><span>Download installer</span>
+            </a>
+            <div class="download-details"><span id="installer-size">77.3 MB · NSIS</span><span>Choose install directory</span></div>
+            <code class="checksum" id="installer-sha">Computing SHA256</code>
+            <div class="card-footnote">The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” If the file came from this Vectra build, choose “More info → Run anyway.”</div>
+          </article>
+        </div>
+
+        <div class="install-steps">
+          <h3>Run from source</h3>
+          <ol>
+            <li><span>1</span><p>Extract the source package and install <strong>Node.js 20 or newer</strong>.</p></li>
+            <li><span>2</span><p>In the project directory, run <code>npm install</code>, then <code>npm run dev</code>.</p></li>
+            <li><span>3</span><p>Open the local URL printed in the terminal and press <kbd>F5</kbd> to run your first program.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="learn-section section" id="learn">
+      <div class="page-shell">
+        <div class="section-heading heading-row">
+          <div><span class="section-index">02 / Learn</span><h2>Start with the first line of output.</h2></div>
+          <p>Every lesson includes runnable Vectra source.<br />Copy it into the editor or open it directly in the IDE.</p>
+        </div>
+
+        <div class="tutorial-shell">
+          <div class="lesson-list" role="tablist" aria-label="Tutorial chapters" aria-orientation="vertical">
+            <button class="lesson-item active" role="tab" aria-selected="true" data-lesson="hello"><span>01</span><div><strong>First output</strong><small>Entry point and print</small></div></button>
+            <button class="lesson-item" role="tab" aria-selected="false" data-lesson="motion"><span>02</span><div><strong>Animate a circle</strong><small>Frame loop, time, and drawing</small></div></button>
+            <button class="lesson-item" role="tab" aria-selected="false" data-lesson="array"><span>03</span><div><strong>Arrays and loops</strong><small>Typed arrays and bulk updates</small></div></button>
+            <button class="lesson-item" role="tab" aria-selected="false" data-lesson="three"><span>04</span><div><strong>Your first 3D scene</strong><small>Mesh handles and camera</small></div></button>
+            <div class="lesson-progress"><span id="lesson-progress-text">0 / 4 completed</span><div class="progress-track"><i id="lesson-progress-bar"></i></div></div>
+          </div>
+
+          <article class="lesson-content" id="lesson-panel" role="tabpanel">
+            <div class="lesson-heading">
+              <div><span class="lesson-kicker" id="lesson-kicker">Lesson 1 · Basics</span><h3 id="lesson-title">First output</h3></div>
+              <button class="text-button" id="complete-lesson"><svg><use href="#i-check"/></svg><span>Mark as complete</span></button>
+            </div>
+            <p class="lesson-description" id="lesson-description"></p>
+            <div class="lesson-code-head"><span id="lesson-file">main.vct</span><button id="copy-lesson"><svg><use href="#i-copy"/></svg>Copy code</button></div>
+            <pre class="lesson-code"><code id="lesson-code"></code></pre>
+            <div class="lesson-bottom">
+              <ul id="lesson-points"></ul>
+              <a class="button button-primary" id="open-lesson-ide" data-ide-link href="../ide/index.html"><svg><use href="#i-code"/></svg>Open in IDE</a>
+            </div>
+          </article>
+        </div>
+
+        <details class="help-details">
+          <summary>No sound, or “function not found”?<svg><use href="#i-chevron"/></svg></summary>
+          <div class="help-details-body">
+            <p>Browsers require a user gesture before playing audio: click the preview once, then trigger <code>tone()</code>. Drawing and 3D functions require <code>import draw;</code> and <code>import three;</code>. Legacy <code>.chi</code> files remain importable; new files use <code>.vct</code>.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="editions-section section" id="editions">
+      <div class="page-shell">
+        <div class="section-heading compact-heading">
+          <span class="section-index">03 / Editions</span>
+          <h2>One language core. Three ways to use it.</h2>
+          <p>Choose the channel that fits your workflow. Web and source editions share the Vectra 0.2 language and runtime.</p>
+        </div>
+        <div class="edition-table-wrap">
+          <table class="edition-table">
+            <thead><tr><th>Capability</th><th>Web <span>Browser</span></th><th>Source <span>Node.js</span></th><th>Desktop <span>Windows</span></th></tr></thead>
+            <tbody>
+              <tr><td>Status</td><td class="available">Available</td><td class="available">Available · v0.2.0</td><td class="available">Windows x64 · v0.2.0</td></tr>
+              <tr><td>Run .vct programs</td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td><svg class="check-icon"><use href="#i-check"/></svg></td></tr>
+              <tr><td>Drawing / audio / 3D / input</td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td><svg class="check-icon"><use href="#i-check"/></svg></td></tr>
+              <tr><td>Open, save, and export files</td><td>Browser download</td><td>Browser download</td><td class="available">Native dialogs and direct save</td></tr>
+              <tr><td>Automatic browser save</td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td>Not applicable</td></tr>
+              <tr><td>Modify language core and runtime</td><td>Build required</td><td><svg class="check-icon"><use href="#i-check"/></svg></td><td>—</td></tr>
+              <tr><td>File associations / project folders</td><td>—</td><td>Manage manually in editor</td><td>Associations supported; folder management planned</td></tr>
+              <tr><td>Installation</td><td>Open URL</td><td>Node.js launch</td><td>Installer</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="version-note"><strong>Versioning</strong><p>0.x releases are developer previews under active iteration. Minor versions may change syntax, library APIs, or workspace storage. Export important <span class="mono">.vct</span> files before updating.</p></div>
+      </div>
+    </section>
+
+    <section class="updates-section section" id="updates">
+      <div class="page-shell updates-grid">
+        <div class="updates-intro">
+          <span class="section-index">04 / Release notes</span>
+          <h2>What changed,<br />documented here.</h2>
+          <p>Release notes, language changes, and known limitations.</p>
+          <div class="filter-group" role="group" aria-label="Filter updates">
+            <button class="filter-button active" data-filter="all">All</button>
+            <button class="filter-button" data-filter="release">Releases</button>
+            <button class="filter-button" data-filter="notice">Notices</button>
+          </div>
+        </div>
+        <div class="feed" id="update-feed">
+          <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-17">2026.12.17</time><span class="badge badge-blue">Desktop 0.2.0</span></div>
+            <h3>First Windows desktop installer</h3>
+            <ul>
+              <li>Choose the install directory, create desktop and Start menu shortcuts, and uninstall for the current user.</li>
+              <li>Associate <code>.vct</code> and legacy <code>.chi</code> files, with single-instance opening and startup source loading.</li>
+              <li>Native open, Save As, unsaved-change confirmation, and a loopback server with a random port and access token.</li>
+              <li>The installer is unsigned. macOS, Linux, and full project-folder management are not yet available.</li>
+            </ul>
+          </article>
+          <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge badge-blue">v0.2.0</span></div>
+            <h3>Vectra 0.2: new name, website, and tutorials</h3>
+            <ul>
+              <li><strong>Rebrand: </strong>Chi Core is now Vectra. New source files use <code>.vct</code>, with legacy <code>.chi</code> support.</li>
+              <li><strong>Learn：</strong>Four runnable lessons with copy, saved progress, and “Open in IDE.”</li>
+              <li><strong>Workspace: </strong>Removed the four bundled examples and example center. New workspaces start with an empty <code>main.vct</code>; user files are not intentionally deleted.</li>
+              <li><strong>Polish: </strong>Improved narrow-screen tabs, preview layout, secondary-text contrast, and the library drawer.</li>
+            </ul>
+          </article>
+          <article class="update-entry" data-type="notice">
+            <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge badge-amber">Notices</span></div>
+            <h3>About the desktop installer and performance backend</h3>
+            <p>The Windows desktop installer is available. The source archive remains available for developers. The current performance backend uses V8 JIT and typed arrays; native AOT, SIMD, and parallel computation remain planned.</p>
+          </article>
+          <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge">v0.1.0</span></div>
+            <h3>Initial IDE prototype</h3>
+            <ul>
+              <li>Implemented lexing, parsing, scope and function checks, JavaScript generation, and source error locations.</li>
+              <li>Added isolated Worker execution, Canvas 2D, WebGL, synthesized audio, and keyboard / mouse input.</li>
+              <li>Added a VS Code-inspired workspace, function completion, local autosave, and source import/export.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-cta">
+      <div class="page-shell closing-inner">
+        <div><h2>Start with an empty file. Run your idea.</h2><p>No engine architecture required. Begin with <code>fn main()</code> and your first frame.</p></div>
+        <a class="button button-light" data-ide-link href="../ide/index.html">Open Vectra IDE <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div class="footer-brand">
+        <a class="wordmark footer-wordmark" href="#top"><span class="wordmark-mark"><svg viewBox="0 0 32 32"><path d="M5 7h6l5 12 5-12h6L16 27z"/></svg></span><span>Vectra</span></a>
+        <p>A procedural environment for real-time creation.<br />Local-first, with source available.</p>
+      </div>
+      <div class="footer-links"><strong>Start</strong><a href="#download">Download source</a><a href="#learn">Read tutorials</a><a data-ide-link href="../ide/index.html">Web IDE</a></div>
+      <div class="footer-links"><strong>Explore</strong><a href="#editions">Editions</a><a href="#updates">Updates</a><a href="#workflow">Architecture</a></div>
+      <div class="footer-meta"><span>Vectra 0.2.0</span><span>© 2026 Vectra Project</span><span>No tracking scripts on this page</span></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="site-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
