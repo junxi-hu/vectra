@@ -3,8 +3,8 @@ window.VECTRA_RELEASE = {
   version: '0.2.0',
   date: '2026-12-16',
   source: 'downloads/vectra-ide-0.2.0-source.zip',
-  size: 74878,
-  sha256: '6f04dc84785aca5e6418af11b59885e1efdfec89a2a7cf72c243e103dd9a729a',
+  size: 74876,
+  sha256: '78ee8e743ab70601c2c795e06d4d6b7680adf536b0132f03cefd6b95c0caae12',
   installer: {
     version: '0.2.0',
     file: 'Vectra-Setup-0.2.0-x64.exe',
