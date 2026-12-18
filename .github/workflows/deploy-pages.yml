@@ -47,6 +47,19 @@ jobs:
           npm ci
           npm run build
 
+      # 安装包不进入 Git；发布网页时从同版本 Release 取出并校验，避免依赖 github.com 下载跳转。
+      - name: Include verified Windows installer
+        working-directory: website
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v0.2.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'Vectra-Setup-0.2.0-x64.exe' \
+            --pattern 'Vectra-Setup-0.2.0-x64.exe.sha256.txt' \
+            --dir dist/downloads --clobber
+          cd dist/downloads
+          sha256sum -c Vectra-Setup-0.2.0-x64.exe.sha256.txt
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
