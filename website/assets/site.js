@@ -60,6 +60,8 @@
       if (installerSize) installerSize.textContent = `${(installer.size / 1024 / 1024).toFixed(1)} MB · NSIS`;
       if (installerSha) installerSha.textContent = `SHA256 ${installer.sha256}`;
       if (installerLink) installerLink.href = `${assetRoot}downloads/${installer.file}`;
+      const mirror = $('#installer-mirror');
+      if (mirror) mirror.href = `https://gh-proxy.org/https://github.com/junxi-hu/vectra/releases/download/v${installer.version}/${encodeURIComponent(installer.file)}`;
     }
   }
 

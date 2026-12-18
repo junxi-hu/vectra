@@ -158,6 +158,7 @@ try {
       mobileLanguage: document.querySelector('#mobile-nav a[href="../index.html"]')?.textContent,
       sourceHref: document.querySelector('#source-download')?.getAttribute('href'),
       installerHref: document.querySelector('a[href*="Vectra-Setup"]')?.getAttribute('href'),
+      mirrorHref: document.querySelector('#installer-mirror')?.href,
       sourceSize: document.querySelector('#download-size')?.textContent,
       initialProgress: document.querySelector('#lesson-progress-text')?.textContent,
       han,
@@ -179,7 +180,7 @@ try {
 
   console.log(JSON.stringify({ home, lesson: { ...lesson, link: `${lesson.link.slice(0, 95)}…` }, filter, ide, run, mobile, englishHome, englishLesson: { ...englishLesson, link: `${englishLesson.link.slice(0, 95)}…` }, zipStatus: zipResponse.status, englishZipStatus: englishZipResponse.status, runtimeErrors: errors }, null, 2));
   if (errors.length || run.errors.length || zipResponse.status !== 200 || englishZipResponse.status !== 200) process.exitCode = 1;
-  if (englishHome.lang !== 'en' || englishHome.switches !== 1 || englishHome.han.length || !englishHome.sourceHref?.startsWith('../downloads/') || !englishHome.installerHref?.startsWith('../downloads/')) process.exitCode = 1;
+  if (englishHome.lang !== 'en' || englishHome.switches !== 1 || englishHome.han.length || !englishHome.sourceHref?.startsWith('../downloads/') || !englishHome.installerHref?.startsWith('../downloads/') || !englishHome.mirrorHref?.startsWith('https://gh-proxy.org/')) process.exitCode = 1;
   if (englishLesson.progress !== '1 / 4 completed' || englishLesson.complete !== 'Marked as complete' || !englishLesson.link.includes('/ide/index.html#')) process.exitCode = 1;
 } finally {
   try { ws?.close(); } catch { /* 忽略关闭异常。 */ }

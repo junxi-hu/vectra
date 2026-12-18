@@ -63,8 +63,9 @@ const dictionary = new Map(Object.entries({
   '桌面安装包': 'Desktop installer',
   '原生窗口与文件对话框，支持 Ctrl+S 保存、另存为，以及 <span class="mono">.vct</span> / <span class="mono">.chi</span> 文件关联。': 'A native window and file dialogs, with Ctrl+S save, Save As, and <span class="mono">.vct</span> / <span class="mono">.chi</span> file associations.',
   '下载安装程序': 'Download installer',
+  '网络受限？使用镜像备用下载': 'Slow connection? Try the verified mirror',
+  '镜像下载后请核对上方 SHA256。安装包未做代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”。确认文件来源与校验值后，可选择“更多信息 → 仍要运行”。': 'Verify the SHA256 above after downloading from the mirror. The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” Only after confirming the source and checksum, choose “More info → Run anyway.”',
   '可选安装目录': 'Choose install directory',
-  '安装包未做代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”。确认发布者为本机构建的 Vectra 后，可选择“更多信息 → 仍要运行”。': 'The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” If the file came from this Vectra build, choose “More info → Run anyway.”',
   '从源码启动': 'Run from source',
   '解压开发包，并安装 <strong>Node.js 20 或更高版本</strong>。': 'Extract the source package and install <strong>Node.js 20 or newer</strong>.',
   '在项目目录执行 <code>npm install</code>，然后执行 <code>npm run dev</code>。': 'In the project directory, run <code>npm install</code>, then <code>npm run dev</code>.',
@@ -186,6 +187,7 @@ const corrections = new Map(Object.entries({
   '加入 Worker 隔离运行、Canvas 2D、WebGL、合成音频和键盘 / 鼠标输入。': 'Added isolated Worker execution, Canvas 2D, WebGL, synthesized audio, and keyboard / mouse input.',
   '面向过程的实时开发环境。<br />本地优先，源码可得。': 'A procedural environment for real-time creation.<br />Local-first, with source available.',
   '阅读教程': 'Read tutorials',
+  '网络受限？使用镜像备用Download': 'Slow connection? Try the verified mirror',
   '中文</a><span>/</span><strong>EN': '中文</a><span>/</span><strong>EN',
 }));
 for (const [from, to] of corrections) html = html.split(from).join(to);
