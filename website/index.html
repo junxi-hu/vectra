@@ -7,9 +7,12 @@
   <meta name="theme-color" content="#f3f5f2" />
   <title>Vectra — 让代码直接驱动画面</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/site.css?v=20261218" />
-  <script src="assets/release.js?v=20261218" defer></script>
-  <script src="assets/site.js?v=20261218" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=20261218-2" />
+  <script src="assets/vendor/gsap.min.js?v=3.13.0" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
+  <script src="assets/release.js?v=20261218-2" defer></script>
+  <script src="assets/site.js?v=20261218-2" defer></script>
+  <script src="assets/animations.js?v=20261218-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -128,7 +131,7 @@
       <div class="page-shell">
         <div class="section-heading heading-row">
           <div><span class="section-index">01 / 获取 Vectra</span><h2>选择你的开始方式。</h2></div>
-          <p>当前提供完整源码与可直接运行的网页版。<br />桌面安装包尚未发布。</p>
+          <p>Windows 桌面安装包、完整源码与网页版 IDE 均已就绪。<br />安装包支持实时进度、自动校验与镜像备用下载。</p>
         </div>
 
         <div class="download-grid">
@@ -156,17 +159,33 @@
             <div class="card-footnote">建议使用支持 Web Worker、ES2022 和 WebGL 的现代浏览器。声音需要一次点击以解除浏览器限制。</div>
           </article>
 
-          <article class="download-card download-primary-card">
+          <article class="download-card download-primary-card" id="installer-card">
             <div class="card-topline"><span class="badge badge-blue">Windows x64</span><span class="card-version">v0.2.0</span></div>
             <h3>桌面安装包</h3>
             <p>原生窗口与文件对话框，支持 Ctrl+S 保存、另存为，以及 <span class="mono">.vct</span> / <span class="mono">.chi</span> 文件关联。</p>
-            <a class="button button-primary download-button" href="downloads/Vectra-Setup-0.2.0-x64.exe" download>
-              <svg><use href="#i-download"/></svg><span>下载安装程序</span>
+            <a class="button button-primary download-button" id="installer-download" href="downloads/Vectra-Setup-0.2.0-x64.exe" data-managed-download="installer" download>
+              <svg><use href="#i-download"/></svg><span id="installer-download-label">下载安装程序</span>
             </a>
+            <div class="download-panel" id="installer-panel" data-state="idle" hidden aria-live="polite">
+              <div class="download-progress" id="installer-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="installer-bar"></i>
+              </div>
+              <div class="download-panel-row">
+                <span id="installer-status">准备下载…</span>
+                <span id="installer-percent">0%</span>
+              </div>
+              <div class="download-panel-meta" id="installer-meta"></div>
+              <div class="download-verify" id="installer-verify" hidden></div>
+              <div class="download-panel-actions">
+                <button type="button" class="download-action" id="installer-cancel" hidden>取消下载</button>
+                <button type="button" class="download-action" id="installer-retry" hidden>重新下载</button>
+                <a class="download-action" id="installer-direct" href="downloads/Vectra-Setup-0.2.0-x64.exe" download>浏览器直接下载</a>
+                <a class="download-action" id="installer-mirror" href="https://gh-proxy.org/https://github.com/junxi-hu/vectra/releases/download/v0.2.0/Vectra-Setup-0.2.0-x64.exe" rel="noopener">镜像备用下载</a>
+              </div>
+            </div>
             <div class="download-details"><span id="installer-size">77.3 MB · NSIS</span><span>可选安装目录</span></div>
             <code class="checksum" id="installer-sha">SHA256 读取中</code>
-            <a class="download-mirror" id="installer-mirror" href="https://gh-proxy.org/https://github.com/junxi-hu/vectra/releases/download/v0.2.0/Vectra-Setup-0.2.0-x64.exe" rel="noopener">网络受限？使用镜像备用下载</a>
-            <div class="card-footnote">镜像下载后请核对上方 SHA256。安装包未做代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”。确认文件来源与校验值后，可选择“更多信息 → 仍要运行”。</div>
+            <div class="card-footnote">安装包未做代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”。通过本页下载完成后会自动核对 SHA256；若改用镜像或浏览器自带下载，也请与上方校验值比对，确认无误后选择“更多信息 → 仍要运行”。</div>
           </article>
         </div>
 
@@ -261,6 +280,16 @@
         </div>
         <div class="feed" id="update-feed">
           <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-18">2026.12.18</time><span class="badge badge-blue">官网更新</span></div>
+            <h3>下载体验升级：实时进度、自动校验与镜像兜底</h3>
+            <ul>
+              <li>Windows 安装包改为官网同站直接下载，页面内显示实时速度、进度百分比与已下载大小，并可随时取消或重试。</li>
+              <li>下载完成后在浏览器本地自动计算并核对 SHA256，无需再手动打开命令行。</li>
+              <li>主线路连接停滞或中断时自动切换到经过完整哈希验证的镜像，也保留浏览器原生下载与手动镜像入口。</li>
+              <li>中英文官网同步更新下载指引、SmartScreen 说明与移动端体验。</li>
+            </ul>
+          </article>
+          <article class="update-entry" data-type="release">
             <div class="update-meta"><time datetime="2026-12-17">2026.12.17</time><span class="badge badge-blue">Desktop 0.2.0</span></div>
             <h3>首个 Windows 桌面安装包发布</h3>
             <ul>
@@ -282,8 +311,8 @@
           </article>
           <article class="update-entry" data-type="notice">
             <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge badge-amber">公告</span></div>
-            <h3>关于桌面安装包与性能后端</h3>
-            <p>Windows 桌面安装包尚未发布。当前下载内容是完整源码开发包，不是已签名的安装程序。现有性能后端为 V8 JIT 与类型化数组；原生 AOT、SIMD 和并行计算仍在规划中。</p>
+            <h3>关于桌面安装包、代码签名与性能后端</h3>
+            <p>Windows x64 桌面安装包已随 0.2.0 版本发布，可在“下载”区域获取。安装包暂未进行代码签名，首次运行时 SmartScreen 可能弹出提示，核对本页 SHA256 后可选择“更多信息 → 仍要运行”。macOS、Linux 安装包与完整项目目录管理尚未提供。现有性能后端为 V8 JIT 与类型化数组；原生 AOT、SIMD 和并行计算仍在规划中。</p>
           </article>
           <article class="update-entry" data-type="release">
             <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge">v0.1.0</span></div>

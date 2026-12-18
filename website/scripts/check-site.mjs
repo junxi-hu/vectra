@@ -79,6 +79,8 @@ try {
   await connect();
   await send('Page.enable');
   await send('Runtime.enable');
+  // 允许 headless 浏览器把 Blob 安装包写入临时配置目录，避免下载被拦截。
+  try { await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: profile }); } catch { /* 新版内核可能要求 Browser 域，忽略即可 */ }
 
   await navigate('http://127.0.0.1:5190/');
   const home = await evaluate(`({
@@ -89,6 +91,27 @@ try {
     updateEntries: document.querySelectorAll('.update-entry').length,
     canvasPixels: document.querySelector('#vector-demo').width > 0
   })`);
+
+  // 端到端验证托管下载：同源流式拉取完整安装包，并在浏览器内完成 SHA256 核对。
+  const installer = await evaluate(`(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    document.querySelector('#installer-download').click();
+    for (let i = 0; i < 240; i += 1) {
+      await wait(250);
+      const state = document.querySelector('#installer-panel').dataset.state;
+      if (state === 'done' || state === 'error' || state === 'cancelled') {
+        return {
+          state,
+          status: document.querySelector('#installer-status').textContent,
+          percent: document.querySelector('#installer-percent').textContent,
+          meta: document.querySelector('#installer-meta').textContent,
+          verify: document.querySelector('#installer-verify').textContent,
+          barWidth: document.querySelector('#installer-bar').style.width,
+        };
+      }
+    }
+    return { state: 'timeout' };
+  })()`);
 
   const lesson = await evaluate(`(() => {
     document.querySelector('[data-lesson="array"]').click();
@@ -178,8 +201,9 @@ try {
   await screenshot('website-en-check.jpg');
   const englishZipResponse = await fetch('http://127.0.0.1:5190/downloads/vectra-ide-0.2.0-source.zip', { method: 'HEAD' });
 
-  console.log(JSON.stringify({ home, lesson: { ...lesson, link: `${lesson.link.slice(0, 95)}…` }, filter, ide, run, mobile, englishHome, englishLesson: { ...englishLesson, link: `${englishLesson.link.slice(0, 95)}…` }, zipStatus: zipResponse.status, englishZipStatus: englishZipResponse.status, runtimeErrors: errors }, null, 2));
+  console.log(JSON.stringify({ home, installer, lesson: { ...lesson, link: `${lesson.link.slice(0, 95)}…` }, filter, ide, run, mobile, englishHome, englishLesson: { ...englishLesson, link: `${englishLesson.link.slice(0, 95)}…` }, zipStatus: zipResponse.status, englishZipStatus: englishZipResponse.status, runtimeErrors: errors }, null, 2));
   if (errors.length || run.errors.length || zipResponse.status !== 200 || englishZipResponse.status !== 200) process.exitCode = 1;
+  if (installer.state !== 'done' || !installer.verify.includes('SHA256 校验通过') || installer.percent !== '100%') process.exitCode = 1;
   if (englishHome.lang !== 'en' || englishHome.switches !== 1 || englishHome.han.length || !englishHome.sourceHref?.startsWith('../downloads/') || !englishHome.installerHref?.startsWith('../downloads/') || !englishHome.mirrorHref?.startsWith('https://gh-proxy.org/')) process.exitCode = 1;
   if (englishLesson.progress !== '1 / 4 completed' || englishLesson.complete !== 'Marked as complete' || !englishLesson.link.includes('/ide/index.html#')) process.exitCode = 1;
 } finally {

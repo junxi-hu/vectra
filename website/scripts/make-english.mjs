@@ -47,7 +47,7 @@ const dictionary = new Map(Object.entries({
   '查看更新记录': 'View release notes',
   '获取 Vectra': 'Get Vectra',
   '选择你的开始方式。': 'Choose how to start.',
-  '当前提供完整源码与可直接运行的网页版。<br />桌面安装包尚未发布。': 'Get the complete source or run the web IDE instantly.<br />Windows x64 desktop builds are also available.',
+  'Windows 桌面安装包、完整源码与网页版 IDE 均已就绪。<br />安装包支持实时进度、自动校验与镜像备用下载。': 'The Windows desktop installer, complete source, and web IDE are all ready.<br />The installer offers live progress, automatic verification, and a mirror fallback.',
   '当前版本': 'Current release',
   '源码开发包': 'Source distribution',
   '包含语言内核、IDE、绘图 / 声音 / 3D / 输入库、测试脚本与启动脚本。适合本地开发和扩展。': 'Includes the language core, IDE, drawing / audio / 3D / input libraries, tests, and launch scripts. Built for local development and extensions.',
@@ -63,8 +63,8 @@ const dictionary = new Map(Object.entries({
   '桌面安装包': 'Desktop installer',
   '原生窗口与文件对话框，支持 Ctrl+S 保存、另存为，以及 <span class="mono">.vct</span> / <span class="mono">.chi</span> 文件关联。': 'A native window and file dialogs, with Ctrl+S save, Save As, and <span class="mono">.vct</span> / <span class="mono">.chi</span> file associations.',
   '下载安装程序': 'Download installer',
-  '网络受限？使用镜像备用下载': 'Slow connection? Try the verified mirror',
-  '镜像下载后请核对上方 SHA256。安装包未做代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”。确认文件来源与校验值后，可选择“更多信息 → 仍要运行”。': 'Verify the SHA256 above after downloading from the mirror. The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” Only after confirming the source and checksum, choose “More info → Run anyway.”',
+  '镜像备用下载': 'Mirror download',
+  '安装包未做代码签名，SmartScreen 可能提示“Windows 已保护你的电脑”。通过本页下载完成后会自动核对 SHA256；若改用镜像或浏览器自带下载，也请与上方校验值比对，确认无误后选择“更多信息 → 仍要运行”。': 'The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” Downloads started from this page are verified automatically; if you use the mirror or your browser’s native download, compare the SHA256 above first, then choose “More info → Run anyway.”',
   '可选安装目录': 'Choose install directory',
   '从源码启动': 'Run from source',
   '解压开发包，并安装 <strong>Node.js 20 或更高版本</strong>。': 'Extract the source package and install <strong>Node.js 20 or newer</strong>.',
@@ -136,8 +136,8 @@ const dictionary = new Map(Object.entries({
   '移除四个内置示例项目及示例中心，默认创建空白 <code>main.vct</code>；用户自己的文件不会主动删除。': 'Removed the four bundled examples and example center. New workspaces start with an empty <code>main.vct</code>; user files are not intentionally deleted.',
   '体验：': 'Polish: ',
   '改善小屏标签页、预览布局、辅助文字对比度与库面板抽屉。': 'Improved narrow-screen tabs, preview layout, secondary-text contrast, and the library drawer.',
-  '关于桌面安装包与性能后端': 'About the desktop installer and performance backend',
-  'Windows 桌面安装包尚未发布。当前下载内容是完整源码开发包，不是已签名的安装程序。现有性能后端为 V8 JIT 与类型化数组；原生 AOT、SIMD 和并行计算仍在规划中。': 'The Windows desktop installer is now available. The source archive is still provided for developers. The current performance backend uses V8 JIT and typed arrays; native AOT, SIMD, and parallel computation remain planned.',
+  '关于桌面安装包、代码签名与性能后端': 'About the desktop installer, code signing, and performance backend',
+  'Windows x64 桌面安装包已随 0.2.0 版本发布，可在“下载”区域获取。安装包暂未进行代码签名，首次运行时 SmartScreen 可能弹出提示，核对本页 SHA256 后可选择“更多信息 → 仍要运行”。macOS、Linux 安装包与完整项目目录管理尚未提供。现有性能后端为 V8 JIT 与类型化数组；原生 AOT、SIMD 和并行计算仍在规划中。': 'The Windows x64 desktop installer ships with the 0.2.0 release and is available in the Download section. It is not yet code-signed, so SmartScreen may appear on first run; verify the SHA256 on this page and choose “More info → Run anyway.” macOS and Linux installers and full project-folder management are not yet available. The current performance backend uses V8 JIT and typed arrays; native AOT, SIMD, and parallel computation remain planned.',
   '初始 IDE 原型': 'Initial IDE prototype',
   '实现词法分析、Parser、作用域与函数检查、JavaScript 代码生成和源码错误定位。': 'Implemented lexing, parsing, scope and function checks, JavaScript generation, and source error locations.',
   '加入 Worker 隔离运行、Canvas 2D、WebGL、合成音频和键盘 / 鼠标输入。': 'Added isolated Worker execution, Canvas 2D, WebGL, synthesized audio, and keyboard / mouse input.',
@@ -156,6 +156,16 @@ const dictionary = new Map(Object.entries({
   '技术路线': 'Architecture',
   '本页面不使用追踪脚本': 'No tracking scripts on this page',
   'SHA256 正在计算': 'Computing SHA256',
+  '准备下载…': 'Ready to download',
+  '取消下载': 'Cancel download',
+  '重新下载': 'Retry download',
+  '浏览器直接下载': 'Browser download',
+  '官网更新': 'Website update',
+  '下载体验升级：实时进度、自动校验与镜像兜底': 'Download upgrade: live progress, automatic verification, mirror fallback',
+  'Windows 安装包改为官网同站直接下载，页面内显示实时速度、进度百分比与已下载大小，并可随时取消或重试。': 'The Windows installer is now served directly from this site, with live speed, percentage, and downloaded size, plus cancel and retry.',
+  '下载完成后在浏览器本地自动计算并核对 SHA256，无需再手动打开命令行。': 'After completion, SHA256 is computed and verified locally in the browser — no command line required.',
+  '主线路连接停滞或中断时自动切换到经过完整哈希验证的镜像，也保留浏览器原生下载与手动镜像入口。': 'If the primary connection stalls or drops, the download automatically switches to the fully hash-verified mirror; native browser download and manual mirror links remain available.',
+  '中英文官网同步更新下载指引、SmartScreen 说明与移动端体验。': 'Chinese and English sites both receive updated download guidance, SmartScreen notes, and mobile improvements.',
 }));
 
 // 单独处理含动态空格的文案。
@@ -210,6 +220,11 @@ const finalText = new Map(Object.entries({
   '<li>加入 Isolated worker runtime、Canvas 2D、WebGL、合成音频和键盘 / 鼠标输入。</li>': '<li>Added isolated Worker execution, Canvas 2D, WebGL, synthesized audio, and keyboard / mouse input.</li>',
   '<p>Procedural by design的实时开发环境。<br />本地优先，源码可得。</p>': '<p>A procedural environment for real-time creation.<br />Local-first, with source available.</p>',
   '>阅读Learn<': '>Read tutorials<',
+  // 短词字典（如“下载”→Download）会先破坏长句，以下为最终混合串兜底清理。
+  '浏览器直接Download': 'Browser download',
+  '镜像备用Download': 'Mirror download',
+  '关于Desktop installer、代码签名与性能后端': 'About the desktop installer, code signing, and performance backend',
+  'Windows x64 Desktop installer已随 0.2.0 Releases发布，可在“下载”区域获取。安装包暂未进行代码签名，首次运行时 SmartScreen 可能弹出提示，核对本页 SHA256 后可选择“更多信息 → 仍要运行”。macOS、Linux 安装包与完整项目目录管理尚未提供。现有性能后端为 V8 JIT 与类型化数组；原生 AOT、SIMD 和并行计算仍在规划中。': 'The Windows x64 desktop installer ships with the 0.2.0 release and is available in the Download section. It is not yet code-signed, so SmartScreen may appear on first run; verify the SHA256 on this page and choose “More info → Run anyway.” macOS and Linux installers and full project-folder management are not yet available. The current performance backend uses V8 JIT and typed arrays; native AOT, SIMD, and parallel computation remain planned.',
 }));
 for (const [from, to] of finalText) html = html.split(from).join(to);
 // 统一重建桌面语言切换，避免重复插入；移动菜单保留独立语言入口。

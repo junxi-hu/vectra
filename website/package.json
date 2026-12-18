@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "fflate": "^0.8.4"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0"
   }
 }

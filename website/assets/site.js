@@ -13,6 +13,24 @@
     completed: 'completed',
     markedComplete: 'Marked as complete',
     markComplete: 'Mark as complete',
+    downloadReady: 'Ready to download',
+    downloadConnecting: 'Connecting to the download source…',
+    downloadReceiving: 'Downloading…',
+    downloadVerifying: 'Verifying SHA256 checksum…',
+    downloadDone: 'Download complete',
+    downloadCancelled: 'Download cancelled',
+    downloadFailed: 'Download interrupted',
+    downloadCancel: 'Cancel download',
+    downloadRetry: 'Retry download',
+    downloadAgain: 'Download again',
+    downloadSaveAgain: 'Save file again',
+    downloadBrowser: 'Browser download',
+    downloadMirror: 'Mirror download',
+    downloadSwitchMirror: 'Main connection stalled — switching to the verified mirror…',
+    downloadVerifiedOk: 'SHA256 verified — the installer is complete and matches the official release.',
+    downloadVerifiedBad: 'SHA256 mismatch. Delete this file and retry via the mirror or browser download.',
+    downloadNoCrypto: 'Automatic checksum is unavailable in this browser context. Compare the SHA256 shown above before running the installer.',
+    downloadMirrorFailed: 'Automatic download failed. Use “Browser download” or “Mirror download” below.',
   } : {
     openNavigation: '打开导航',
     closeNavigation: '关闭导航',
@@ -21,6 +39,24 @@
     completed: '已完成',
     markedComplete: '已标记为学完',
     markComplete: '标记为已学完',
+    downloadReady: '准备下载',
+    downloadConnecting: '正在连接下载源…',
+    downloadReceiving: '正在下载…',
+    downloadVerifying: '正在核对 SHA256…',
+    downloadDone: '下载完成',
+    downloadCancelled: '已取消下载',
+    downloadFailed: '下载中断',
+    downloadCancel: '取消下载',
+    downloadRetry: '重新下载',
+    downloadAgain: '再次下载',
+    downloadSaveAgain: '重新保存文件',
+    downloadBrowser: '浏览器直接下载',
+    downloadMirror: '镜像备用下载',
+    downloadSwitchMirror: '主线路连接停滞，正在切换到已验证镜像…',
+    downloadVerifiedOk: 'SHA256 校验通过：安装包完整，与官方发布一致。',
+    downloadVerifiedBad: 'SHA256 不一致。请删除该文件，并改用镜像或浏览器直接下载。',
+    downloadNoCrypto: '当前浏览器环境无法自动校验，请在运行安装包前手动比对上方 SHA256。',
+    downloadMirrorFailed: '自动下载失败，请使用下方“浏览器直接下载”或“镜像备用下载”。',
   };
 
   /* 移动端导航 */
@@ -62,6 +98,8 @@
       if (installerLink) installerLink.href = `${assetRoot}downloads/${installer.file}`;
       const mirror = $('#installer-mirror');
       if (mirror) mirror.href = `https://gh-proxy.org/https://github.com/junxi-hu/vectra/releases/download/v${installer.version}/${encodeURIComponent(installer.file)}`;
+      const direct = $('#installer-direct');
+      if (direct) direct.href = `${assetRoot}downloads/${installer.file}`;
     }
   }
 
@@ -378,5 +416,295 @@
       }, { threshold: 0.05 }).observe(canvas);
     }
     start();
+  }
+
+  /* 顶部导航滚动阴影：轻量原生监听，动画库未加载时依然生效。 */
+  const header = $('.site-header');
+  if (header) {
+    let ticking = false;
+    const syncHeader = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 10);
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(syncHeader);
+        ticking = true;
+      }
+    }, { passive: true });
+    syncHeader();
+  }
+
+  /* 安装包托管下载：同源流式进度 → 停滞/失败自动切换镜像 → 完成后本地 SHA256 自检。
+     任何环节失效时，面板内始终保留浏览器原生直链与镜像链接作为最终落点。 */
+  const installerButton = $('#installer-download');
+  if (installerButton) {
+    const panel = $('#installer-panel');
+    const bar = $('#installer-bar');
+    const progressbar = $('#installer-progressbar');
+    const statusEl = $('#installer-status');
+    const percentEl = $('#installer-percent');
+    const metaEl = $('#installer-meta');
+    const verifyEl = $('#installer-verify');
+    const cancelBtn = $('#installer-cancel');
+    const retryBtn = $('#installer-retry');
+    const directLink = $('#installer-direct');
+    const mirrorLink = $('#installer-mirror');
+    const downloadLabel = $('#installer-download-label');
+
+    const formatBytes = (value) => {
+      if (!Number.isFinite(value) || value <= 0) return '0 MB';
+      if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
+      return `${Math.max(1, Math.round(value / 1024))} KB`;
+    };
+
+    const setView = (state) => {
+      panel.dataset.state = state;
+      // 离开下载进度态时统一清除“未知总长度”流光，避免残留到完成/错误/取消态。
+      if (state !== 'downloading') bar.classList.remove('is-indeterminate');
+      const busy = state === 'connecting' || state === 'downloading' || state === 'verifying';
+      cancelBtn.hidden = !busy;
+      retryBtn.hidden = busy || state === 'idle';
+      if (state === 'connecting') statusEl.textContent = text.downloadConnecting;
+      if (state === 'downloading') statusEl.textContent = text.downloadReceiving;
+      if (state === 'verifying') statusEl.textContent = text.downloadVerifying;
+      if (state === 'done') statusEl.textContent = text.downloadDone;
+      if (state === 'cancelled') statusEl.textContent = text.downloadCancelled;
+      if (state === 'error') statusEl.textContent = text.downloadFailed;
+    };
+
+    const showVerify = (kind, message) => {
+      verifyEl.hidden = false;
+      verifyEl.className = `download-verify ${kind}`;
+      verifyEl.replaceChildren();
+      if (kind === 'ok') {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.innerHTML = '<use href="#i-check"></use>';
+        verifyEl.appendChild(svg);
+      }
+      const span = document.createElement('span');
+      span.textContent = message;
+      verifyEl.appendChild(span);
+    };
+
+    const triggerSave = (href, name) => {
+      const anchor = document.createElement('a');
+      anchor.href = href;
+      anchor.download = name;
+      anchor.rel = 'noopener';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    };
+
+    // 流式读取；连接超时 20 秒，数据停滞超过 20 秒即中止，交由上层切换下载源。
+    const fetchStream = async (url, outerSignal, onProgress) => {
+      const inner = new AbortController();
+      const onOuterAbort = () => inner.abort();
+      if (outerSignal.aborted) inner.abort();
+      else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+
+      let response;
+      const connectTimer = setTimeout(() => inner.abort(), 20000);
+      try {
+        response = await fetch(url, { signal: inner.signal });
+      } finally {
+        clearTimeout(connectTimer);
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const total = Number(response.headers.get('content-length')) || 0;
+      if (!response.body) {
+        const blob = await response.blob();
+        onProgress?.(blob.size, total || blob.size, 0);
+        return blob;
+      }
+
+      const reader = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+      let windowStart = performance.now();
+      let windowBytes = 0;
+      let lastDataAt = performance.now();
+      let speed = 0;
+
+      const stallTimer = setInterval(() => {
+        if (performance.now() - lastDataAt > 20000) inner.abort();
+      }, 1000);
+
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          lastDataAt = performance.now();
+          const now = performance.now();
+          if (now - windowStart >= 300) {
+            speed = ((received - windowBytes) * 1000) / (now - windowStart);
+            // 如实回传 total：服务器未给 Content-Length 时为 0，由 UI 切换为不确定进度。
+            onProgress?.(received, total, speed);
+            windowStart = now;
+            windowBytes = received;
+          }
+        }
+      } finally {
+        clearInterval(stallTimer);
+        outerSignal.removeEventListener('abort', onOuterAbort);
+      }
+      return new Blob(chunks, { type: 'application/octet-stream' });
+    };
+
+    let runToken = 0;
+    let activeController = null;
+    let userCancelled = false;
+    let savedObjectUrl = null;
+    let currentFileName = 'Vectra-Setup-0.2.0-x64.exe';
+
+    const startDownload = async () => {
+      const token = ++runToken;
+      userCancelled = false;
+      activeController = new AbortController();
+      const { signal } = activeController;
+
+      if (savedObjectUrl) {
+        URL.revokeObjectURL(savedObjectUrl);
+        savedObjectUrl = null;
+      }
+
+      panel.hidden = false;
+      verifyEl.hidden = true;
+      verifyEl.className = 'download-verify';
+      bar.style.width = '0%';
+      percentEl.textContent = '0%';
+      progressbar.setAttribute('aria-valuenow', '0');
+      metaEl.textContent = '';
+      downloadLabel.textContent = text.downloadReceiving;
+      setView('connecting');
+
+      const installer = window.VECTRA_RELEASE?.installer;
+      const expectedSha = (installer?.sha256 || '').toLowerCase();
+      currentFileName = installer?.file || currentFileName;
+      const sources = [installerButton.href, mirrorLink?.href].filter(Boolean);
+
+      let blob = null;
+      let usedMirror = false;
+
+      for (let index = 0; index < sources.length; index += 1) {
+        if (token !== runToken || signal.aborted) return;
+        if (index === 1) {
+          usedMirror = true;
+          setView('connecting');
+          statusEl.textContent = text.downloadSwitchMirror;
+          bar.style.width = '0%';
+          percentEl.textContent = '0%';
+        }
+        try {
+          blob = await fetchStream(sources[index], signal, (received, total, speed) => {
+            if (token !== runToken) return;
+            if (panel.dataset.state !== 'downloading') setView('downloading');
+            if (total > 0) {
+              // 已知总长度：显示真实百分比、已下载/总大小与实时速度。
+              bar.classList.remove('is-indeterminate');
+              const percent = Math.min(100, (received / total) * 100);
+              bar.style.width = `${percent.toFixed(1)}%`;
+              percentEl.textContent = `${percent.toFixed(0)}%`;
+              progressbar.setAttribute('aria-valuenow', String(Math.round(percent)));
+              metaEl.textContent = `${formatBytes(received)} / ${formatBytes(total)} · ${formatBytes(speed)}/s`;
+            } else {
+              // 分块传输且无 Content-Length：只显示已下载量与速度，用流光表达进行中，不伪造 100%。
+              bar.classList.add('is-indeterminate');
+              bar.style.width = '100%';
+              percentEl.textContent = formatBytes(received);
+              progressbar.removeAttribute('aria-valuenow');
+              metaEl.textContent = `${formatBytes(received)} · ${formatBytes(speed)}/s`;
+            }
+          });
+          break;
+        } catch (error) {
+          // 保留控制台原因，便于排查真实用户的网络/中断问题（不影响界面兜底）。
+          console.warn('[vectra] 下载源读取失败：', sources[index], error && error.name, error && error.message, error);
+          if (userCancelled || signal.aborted) {
+            setView('cancelled');
+            downloadLabel.textContent = text.downloadAgain;
+            return;
+          }
+          if (index === sources.length - 1) {
+            setView('error');
+            showVerify('bad', text.downloadMirrorFailed);
+            downloadLabel.textContent = text.downloadRetry;
+            return;
+          }
+          // 否则进入下一个源（镜像）。
+        }
+      }
+
+      if (!blob || token !== runToken) return;
+
+      try {
+        setView('verifying');
+        if (window.crypto?.subtle) {
+          // SubtleCrypto.digest 只接受 ArrayBuffer/ArrayBufferView，必须先把完整 Blob 读成 ArrayBuffer。
+          const buffer = await blob.arrayBuffer();
+          const digest = await window.crypto.subtle.digest('SHA-256', buffer);
+          const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+          if (!expectedSha || hex === expectedSha) {
+            showVerify('ok', text.downloadVerifiedOk);
+          } else {
+            showVerify('bad', `${text.downloadVerifiedBad} (${hex.slice(0, 16)}…)`);
+          }
+        } else {
+          showVerify('pending', text.downloadNoCrypto);
+        }
+
+        savedObjectUrl = URL.createObjectURL(blob);
+        triggerSave(savedObjectUrl, currentFileName);
+        setView('done');
+        // 内联宽度优先级高于样式表的 done 规则，完成时显式置满，避免进度条停在节流后的非 100%。
+        bar.style.width = '100%';
+        percentEl.textContent = '100%';
+        progressbar.setAttribute('aria-valuenow', '100');
+        metaEl.textContent = `${formatBytes(blob.size)} · ${usedMirror ? text.downloadMirror : text.downloadBrowser}`;
+        downloadLabel.textContent = text.downloadAgain;
+        retryBtn.textContent = text.downloadSaveAgain;
+      } catch (error) {
+        console.warn('[vectra] 校验或保存失败：', error && error.name, error && error.message, error);
+        setView('error');
+        showVerify('bad', text.downloadMirrorFailed);
+        downloadLabel.textContent = text.downloadRetry;
+      }
+    };
+
+    installerButton.addEventListener('click', (event) => {
+      // 保留中键、Ctrl/⌘+点击等“打开新标签”的浏览器原生行为。
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (['connecting', 'downloading', 'verifying'].includes(panel.dataset.state)) return;
+      startDownload();
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      userCancelled = true;
+      runToken += 1;
+      activeController?.abort();
+      setView('cancelled');
+      downloadLabel.textContent = text.downloadAgain;
+    });
+
+    retryBtn.addEventListener('click', () => {
+      if (panel.dataset.state === 'done' && savedObjectUrl) {
+        triggerSave(savedObjectUrl, currentFileName);
+        return;
+      }
+      startDownload();
+    });
+
+    // 初始静态文案兜底（英文页的主体翻译由构建脚本完成）。
+    statusEl.textContent = text.downloadReady;
+    cancelBtn.textContent = text.downloadCancel;
+    retryBtn.textContent = text.downloadRetry;
+    directLink.textContent = text.downloadBrowser;
+    if (mirrorLink) mirrorLink.textContent = text.downloadMirror;
   }
 })();

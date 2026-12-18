@@ -7,9 +7,12 @@
   <meta name="theme-color" content="#f3f5f2" />
   <title>Vectra — Code in motion</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="../assets/site.css?v=20261218" />
-  <script src="../assets/release.js?v=20261218" defer></script>
-  <script src="../assets/site.js?v=20261218" defer></script>
+  <link rel="stylesheet" href="../assets/site.css?v=20261218-2" />
+  <script src="../assets/vendor/gsap.min.js?v=3.13.0" defer></script>
+  <script src="../assets/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
+  <script src="../assets/release.js?v=20261218-2" defer></script>
+  <script src="../assets/site.js?v=20261218-2" defer></script>
+  <script src="../assets/animations.js?v=20261218-2" defer></script>
   <link rel="alternate" hreflang="zh-CN" href="../index.html" />
   <link rel="alternate" hreflang="en" href="./index.html" />
 </head>
@@ -130,7 +133,7 @@
       <div class="page-shell">
         <div class="section-heading heading-row">
           <div><span class="section-index">01 / Get Vectra</span><h2>Choose how to start.</h2></div>
-          <p>Get the complete source or run the web IDE instantly.<br />Windows x64 desktop builds are also available.</p>
+          <p>The Windows desktop installer, complete source, and web IDE are all ready.<br />The installer offers live progress, automatic verification, and a mirror fallback.</p>
         </div>
 
         <div class="download-grid">
@@ -158,17 +161,33 @@
             <div class="card-footnote">Use a modern browser with Web Worker, ES2022, and WebGL support. Browsers require a click before audio can start.</div>
           </article>
 
-          <article class="download-card download-primary-card">
+          <article class="download-card download-primary-card" id="installer-card">
             <div class="card-topline"><span class="badge badge-blue">Windows x64</span><span class="card-version">v0.2.0</span></div>
             <h3>Desktop installer</h3>
             <p>A native window and file dialogs, with Ctrl+S save, Save As, and <span class="mono">.vct</span> / <span class="mono">.chi</span> file associations.</p>
-            <a class="button button-primary download-button" href="../downloads/Vectra-Setup-0.2.0-x64.exe" download>
-              <svg><use href="#i-download"/></svg><span>Download installer</span>
+            <a class="button button-primary download-button" id="installer-download" href="../downloads/Vectra-Setup-0.2.0-x64.exe" data-managed-download="installer" download>
+              <svg><use href="#i-download"/></svg><span id="installer-download-label">Download installer</span>
             </a>
+            <div class="download-panel" id="installer-panel" data-state="idle" hidden aria-live="polite">
+              <div class="download-progress" id="installer-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <i id="installer-bar"></i>
+              </div>
+              <div class="download-panel-row">
+                <span id="installer-status">Ready to download</span>
+                <span id="installer-percent">0%</span>
+              </div>
+              <div class="download-panel-meta" id="installer-meta"></div>
+              <div class="download-verify" id="installer-verify" hidden></div>
+              <div class="download-panel-actions">
+                <button type="button" class="download-action" id="installer-cancel" hidden>Cancel download</button>
+                <button type="button" class="download-action" id="installer-retry" hidden>Retry download</button>
+                <a class="download-action" id="installer-direct" href="../downloads/Vectra-Setup-0.2.0-x64.exe" download>Browser download</a>
+                <a class="download-action" id="installer-mirror" href="https://gh-proxy.org/https://github.com/junxi-hu/vectra/releases/download/v0.2.0/Vectra-Setup-0.2.0-x64.exe" rel="noopener">Mirror download</a>
+              </div>
+            </div>
             <div class="download-details"><span id="installer-size">77.3 MB · NSIS</span><span>Choose install directory</span></div>
             <code class="checksum" id="installer-sha">Computing SHA256</code>
-            <a class="download-mirror" id="installer-mirror" href="https://gh-proxy.org/https://github.com/junxi-hu/vectra/releases/download/v0.2.0/Vectra-Setup-0.2.0-x64.exe" rel="noopener">Slow connection? Try the verified mirror</a>
-            <div class="card-footnote">Verify the SHA256 above after downloading from the mirror. The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” Only after confirming the source and checksum, choose “More info → Run anyway.”</div>
+            <div class="card-footnote">The installer is not code-signed, so SmartScreen may show “Windows protected your PC.” Downloads started from this page are verified automatically; if you use the mirror or your browser’s native download, compare the SHA256 above first, then choose “More info → Run anyway.”</div>
           </article>
         </div>
 
@@ -263,6 +282,16 @@
         </div>
         <div class="feed" id="update-feed">
           <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-18">2026.12.18</time><span class="badge badge-blue">Website update</span></div>
+            <h3>Download upgrade: live progress, automatic verification, mirror fallback</h3>
+            <ul>
+              <li>The Windows installer is now served directly from this site, with live speed, percentage, and downloaded size, plus cancel and retry.</li>
+              <li>After completion, SHA256 is computed and verified locally in the browser — no command line required.</li>
+              <li>If the primary connection stalls or drops, the download automatically switches to the fully hash-verified mirror; native browser download and manual mirror links remain available.</li>
+              <li>Chinese and English sites both receive updated download guidance, SmartScreen notes, and mobile improvements.</li>
+            </ul>
+          </article>
+          <article class="update-entry" data-type="release">
             <div class="update-meta"><time datetime="2026-12-17">2026.12.17</time><span class="badge badge-blue">Desktop 0.2.0</span></div>
             <h3>First Windows desktop installer</h3>
             <ul>
@@ -284,8 +313,8 @@
           </article>
           <article class="update-entry" data-type="notice">
             <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge badge-amber">Notices</span></div>
-            <h3>About the desktop installer and performance backend</h3>
-            <p>The Windows desktop installer is available. The source archive remains available for developers. The current performance backend uses V8 JIT and typed arrays; native AOT, SIMD, and parallel computation remain planned.</p>
+            <h3>About the desktop installer, code signing, and performance backend</h3>
+            <p>The Windows x64 desktop installer ships with the 0.2.0 release and is available in the Download section. It is not yet code-signed, so SmartScreen may appear on first run; verify the SHA256 on this page and choose “More info → Run anyway.” macOS and Linux installers and full project-folder management are not yet available. The current performance backend uses V8 JIT and typed arrays; native AOT, SIMD, and parallel computation remain planned.</p>
           </article>
           <article class="update-entry" data-type="release">
             <div class="update-meta"><time datetime="2026-12-16">2026.12.16</time><span class="badge">v0.1.0</span></div>
