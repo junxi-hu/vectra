@@ -3,7 +3,7 @@ import type {
 } from './ast';
 import { LanguageError, type TextPosition } from './ast';
 import {
-  BUILTIN_CONSTANTS, LIBRARY_MAP, getAllFunctions,
+  BUILTIN_CONSTANTS, LIBRARIES, LIBRARY_MAP, getAllFunctions,
   type ChiType, type FunctionDef,
 } from './api';
 
@@ -65,7 +65,8 @@ export class Checker {
     for (const statement of program.body) {
       if (statement.kind === 'Import') {
         if (!LIBRARY_MAP.has(statement.library) || statement.library === 'core') {
-          this.error(`未知库“${statement.library}”。可用：draw、audio、three、input`, statement.pos);
+          const available = LIBRARIES.filter((lib) => lib.id !== 'core').map((lib) => lib.id).join('、');
+          this.error(`未知库“${statement.library}”。可用：${available}`, statement.pos);
         } else if (this.imports.has(statement.library)) {
           this.warning(`库 ${statement.library} 已导入，无需重复导入`, statement.pos);
         } else {

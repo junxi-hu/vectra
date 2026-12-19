@@ -56,7 +56,7 @@ export class Runner {
       if (message.type === 'present') {
         const start = performance.now();
         try {
-          this.renderer.present(message.draw, message.three, message.audio);
+          this.renderer.present(message.draw, message.three, message.audio, message.ui);
         } catch (error) {
           this.fail((error as Error).message);
           return;

@@ -5,7 +5,22 @@ export type DrawCommand =
   | ['rect', number, number, number, number, number]
   | ['circle', number, number, number, number]
   | ['line', number, number, number, number, number, number]
+  | ['ellipse', number, number, number, number, number]
+  | ['round_rect', number, number, number, number, number, number]
+  | ['triangle', number, number, number, number, number, number, number]
+  | ['arc', number, number, number, number, number, number, number]
+  | ['polygon', ArrayLike<number>, number]
   | ['text', string, number, number, number, number];
+
+export type UiCommand =
+  | ['button', string, string, number, number]
+  | ['slider', string, string, number, number, number, number, number, number]
+  | ['checkbox', string, string, number, number, boolean];
+
+export interface UiInputValue {
+  kind: 'button' | 'slider' | 'checkbox';
+  value: number | boolean;
+}
 
 export type ThreeCommand =
   | ['init']
@@ -33,6 +48,7 @@ export interface FrameInput {
   mouseDown: boolean[];
   width: number;
   height: number;
+  ui: Record<string, UiInputValue>;
 }
 
 export interface PresentMessage {
@@ -40,6 +56,7 @@ export interface PresentMessage {
   draw: DrawCommand[];
   three: ThreeCommand[];
   audio: AudioCommand[];
+  ui: UiCommand[];
   wait: boolean;
 }
 
@@ -79,4 +96,5 @@ export const EMPTY_INPUT: FrameInput = {
   mouseDown: [false, false, false],
   width: 960,
   height: 600,
+  ui: {},
 };

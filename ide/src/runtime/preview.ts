@@ -1,11 +1,29 @@
 import * as THREE from 'three';
-import type { AudioCommand, DrawCommand, FrameInput, ThreeCommand } from './protocol';
+import type { AudioCommand, DrawCommand, FrameInput, ThreeCommand, UiCommand, UiInputValue } from './protocol';
 import { normalizeKey } from './protocol';
 
 const FONT = '13px "Cascadia Code", "Microsoft YaHei", monospace';
 
 function cssColor(value: number): string {
   return `#${(Math.max(0, Math.min(0xffffff, Math.trunc(value))) >>> 0).toString(16).padStart(6, '0')}`;
+}
+
+function formatUiNumber(value: number): string {
+  if (!Number.isFinite(value)) return '0';
+  if (Number.isInteger(value)) return String(value);
+  return value.toFixed(2);
+}
+
+/** 兼容旧版浏览器的圆角矩形路径。 */
+function roundedRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number): void {
+  const r = Math.max(0, Math.min(radius, Math.abs(w) / 2, Math.abs(h) / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
 export class PreviewRenderer {
@@ -32,6 +50,9 @@ export class PreviewRenderer {
   private disposed = false;
   private had3D = false;
   private empty = true;
+  private uiLayer: HTMLDivElement;
+  private uiControls = new Map<string, { root: HTMLElement; kind: UiCommand[0] }>();
+  private uiState: Record<string, UiInputValue> = {};
 
   constructor(
     private host: HTMLElement,
@@ -41,6 +62,9 @@ export class PreviewRenderer {
     const context = canvas2d.getContext('2d', { alpha: true, desynchronized: false });
     if (!context) throw new Error('当前浏览器不支持 Canvas 2D');
     this.ctx = context;
+    this.uiLayer = document.createElement('div');
+    this.uiLayer.className = 'vectra-ui-layer';
+    this.canvas2d.parentElement?.appendChild(this.uiLayer);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);
     this.bindInput();
@@ -125,6 +149,7 @@ export class PreviewRenderer {
   markRunning(): void {
     this.empty = false;
     this.clear2D();
+    this.clearUi();
     this.canvas3d.style.opacity = '0';
     this.resetScene();
     this.stopAudio();
@@ -139,14 +164,19 @@ export class PreviewRenderer {
       mouseDown: [0, 1, 2].map((button) => this.mouseButtons.has(button)),
       width: this.width,
       height: this.height,
+      ui: { ...this.uiState },
     };
   }
 
   endFrame(): void {
     this.keysPressed.clear();
+    // 按钮点击是一次性边沿事件：被采集进本帧输入后立即清除；滑块/复选值持续保留。
+    for (const [id, state] of Object.entries(this.uiState)) {
+      if (state.kind === 'button') delete this.uiState[id];
+    }
   }
 
-  present(draw: DrawCommand[], three: ThreeCommand[], audio: AudioCommand[]): void {
+  present(draw: DrawCommand[], three: ThreeCommand[], audio: AudioCommand[], ui: UiCommand[] = []): void {
     this.empty = false;
     if (draw.length) {
       this.clear2D();
@@ -162,6 +192,118 @@ export class PreviewRenderer {
       if (this.gl && this.scene && this.camera) this.gl.render(this.scene, this.camera);
     }
     for (const command of audio) this.executeAudio(command);
+    this.syncUi(ui);
+  }
+
+  /** 按稳定 id 增量同步即时模式控件：同 id 复用 DOM，消失的控件被移除。 */
+  private syncUi(commands: UiCommand[]): void {
+    const seen = new Set<string>();
+    for (const command of commands) {
+      const id = command[1];
+      seen.add(id);
+      if (command[0] === 'button') this.syncButton(id, command);
+      else if (command[0] === 'slider') this.syncSlider(id, command);
+      else this.syncCheckbox(id, command);
+    }
+    for (const [id, control] of this.uiControls) {
+      if (!seen.has(id)) {
+        control.root.remove();
+        this.uiControls.delete(id);
+      }
+    }
+  }
+
+  private reuseControl(id: string, kind: UiCommand[0], create: () => HTMLElement): HTMLElement {
+    const existing = this.uiControls.get(id);
+    if (existing && existing.kind === kind) return existing.root;
+    existing?.root.remove();
+    const root = create();
+    this.uiLayer.appendChild(root);
+    this.uiControls.set(id, { root, kind });
+    return root;
+  }
+
+  private syncButton(id: string, command: ['button', string, string, number, number]): void {
+    const button = this.reuseControl(id, 'button', () => {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.className = 'v-ui-button';
+      element.addEventListener('click', () => {
+        this.uiState[id] = { kind: 'button', value: true };
+        this.unlockAudio();
+      });
+      return element;
+    }) as HTMLButtonElement;
+    button.textContent = command[2];
+    button.style.left = `${command[3]}px`;
+    button.style.top = `${command[4]}px`;
+  }
+
+  private syncSlider(id: string, command: ['slider', string, string, number, number, number, number, number, number]): void {
+    const root = this.reuseControl(id, 'slider', () => {
+      const wrap = document.createElement('div');
+      wrap.className = 'v-ui-slider';
+      const label = document.createElement('span');
+      label.className = 'v-ui-label';
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.className = 'v-ui-range';
+      input.step = 'any';
+      const value = document.createElement('span');
+      value.className = 'v-ui-value';
+      wrap.append(label, input, value);
+      input.addEventListener('input', () => {
+        const numeric = Number(input.value);
+        this.uiState[id] = { kind: 'slider', value: numeric };
+        value.textContent = formatUiNumber(numeric);
+      });
+      return wrap;
+    }) as HTMLDivElement;
+    const [, , labelText, x, y, width, min, max, initial] = command;
+    root.style.left = `${x}px`;
+    root.style.top = `${y}px`;
+    root.style.width = `${Math.max(96, width)}px`;
+    const label = root.querySelector<HTMLSpanElement>('.v-ui-label')!;
+    const input = root.querySelector<HTMLInputElement>('.v-ui-range')!;
+    const value = root.querySelector<HTMLSpanElement>('.v-ui-value')!;
+    label.textContent = labelText;
+    input.min = String(min);
+    input.max = String(max);
+    if (!this.uiState[id]) {
+      input.value = String(initial);
+      value.textContent = formatUiNumber(initial);
+    } else {
+      const current = Number((this.uiState[id] as UiInputValue).value);
+      input.value = String(current);
+      value.textContent = formatUiNumber(current);
+    }
+  }
+
+  private syncCheckbox(id: string, command: ['checkbox', string, string, number, number, boolean]): void {
+    const root = this.reuseControl(id, 'checkbox', () => {
+      const label = document.createElement('label');
+      label.className = 'v-ui-check';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      const text = document.createElement('span');
+      label.append(input, text);
+      input.addEventListener('change', () => {
+        this.uiState[id] = { kind: 'checkbox', value: input.checked };
+      });
+      return label;
+    }) as HTMLLabelElement;
+    const [, , labelText, x, y, initial] = command;
+    root.style.left = `${x}px`;
+    root.style.top = `${y}px`;
+    root.querySelector<HTMLSpanElement>('span')!.textContent = labelText;
+    const input = root.querySelector<HTMLInputElement>('input')!;
+    if (!this.uiState[id]) input.checked = initial;
+  }
+
+  private clearUi(): void {
+    this.uiLayer.replaceChildren();
+    this.uiControls.clear();
+    this.uiState = {};
   }
 
   private executeDraw(command: DrawCommand): void {
@@ -189,6 +331,50 @@ export class PreviewRenderer {
         ctx.lineTo(command[3], command[4]);
         ctx.stroke();
         break;
+      case 'ellipse':
+        ctx.fillStyle = cssColor(command[5]);
+        ctx.beginPath();
+        ctx.ellipse(command[1], command[2], Math.max(0, command[3]), Math.max(0, command[4]), 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case 'round_rect':
+        ctx.fillStyle = cssColor(command[6]);
+        roundedRectPath(ctx, command[1], command[2], command[3], command[4], command[5]);
+        ctx.fill();
+        break;
+      case 'triangle':
+        ctx.fillStyle = cssColor(command[7]);
+        ctx.beginPath();
+        ctx.moveTo(command[1], command[2]);
+        ctx.lineTo(command[3], command[4]);
+        ctx.lineTo(command[5], command[6]);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      case 'arc':
+        ctx.strokeStyle = cssColor(command[7]);
+        ctx.lineWidth = Math.max(0.1, command[6]);
+        ctx.beginPath();
+        ctx.arc(command[1], command[2], Math.max(0, command[3]), command[4], command[5]);
+        ctx.stroke();
+        break;
+      case 'polygon': {
+        const points = command[1];
+        ctx.fillStyle = cssColor(command[2]);
+        ctx.beginPath();
+        let started = false;
+        const count = Math.floor(points.length / 2);
+        for (let i = 0; i < count; i += 1) {
+          const px = Number(points[i * 2]);
+          const py = Number(points[i * 2 + 1]);
+          if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        if (started) ctx.fill();
+        break;
+      }
       case 'text':
         ctx.fillStyle = cssColor(command[5]);
         ctx.font = `${Math.max(1, command[4])}px "Cascadia Code", "Microsoft YaHei", monospace`;
@@ -359,6 +545,7 @@ export class PreviewRenderer {
   clear(): void {
     this.empty = true;
     this.clear2D();
+    this.clearUi();
     if (this.gl) {
       this.gl.setClearColor(0x000000, 0);
       this.gl.clear();
@@ -392,7 +579,8 @@ export class PreviewRenderer {
     // 键盘监听位于 window，但编辑器聚焦时不劫持按键。
     window.addEventListener('keydown', (event) => {
       const target = event.target as HTMLElement | null;
-      const editing = target?.closest('.cm-editor, input, textarea, select');
+      // 焦点位于编辑器或即时控件上时，按键交给对应控件，不写入画布输入状态。
+      const editing = target?.closest('.cm-editor, input, textarea, select, button, .vectra-ui-layer');
       if (editing) return;
       const key = normalizeKey(event.key);
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'space', 'tab'].includes(key)) {
@@ -412,6 +600,7 @@ export class PreviewRenderer {
   dispose(): void {
     this.disposed = true;
     this.resizeObserver.disconnect();
+    this.uiLayer.remove();
     this.stopAudio();
     this.geometryBox.dispose();
     this.geometrySphere.dispose();

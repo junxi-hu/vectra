@@ -1,8 +1,11 @@
 /// <reference lib="webworker" />
 
 import type { TextPosition } from '../language/ast';
-import { EMPTY_INPUT, type FrameInput, type MainToWorker, type WorkerToMain, type DrawCommand, type ThreeCommand, type AudioCommand } from './protocol';
+import { EMPTY_INPUT, type FrameInput, type MainToWorker, type WorkerToMain, type DrawCommand, type ThreeCommand, type AudioCommand, type UiCommand } from './protocol';
 import { createRuntimeApis } from './extensions';
+import { mathxApi } from './libraries/mathx';
+import { statsApi } from './libraries/stats';
+import { colorxApi } from './libraries/colorx';
 
 const ctx = self as DedicatedWorkerGlobalScope;
 let stopped = false;
@@ -16,6 +19,7 @@ let logTimer: number | undefined;
 let drawCommands: DrawCommand[] = [];
 let threeCommands: ThreeCommand[] = [];
 let audioCommands: AudioCommand[] = [];
+let uiCommands: UiCommand[] = [];
 let startedAt = 0;
 
 function post(message: WorkerToMain): void {
@@ -70,10 +74,11 @@ const extensionApis = createRuntimeApis({
 function present(wait: boolean): Promise<number> {
   if (stopped) return Promise.reject(new DOMException('程序已停止', 'AbortError'));
   flushLogs();
-  post({ type: 'present', draw: drawCommands, three: threeCommands, audio: audioCommands, wait });
+  post({ type: 'present', draw: drawCommands, three: threeCommands, audio: audioCommands, ui: uiCommands, wait });
   drawCommands = [];
   threeCommands = [];
   audioCommands = [];
+  uiCommands = [];
   if (!wait) return Promise.resolve(0);
   lastTime = performance.now();
   return new Promise<number>((resolve) => {
@@ -141,9 +146,42 @@ const host = {
     rect: (x: number, y: number, w: number, h: number, color: number) => drawCommands.push(['rect', x, y, w, h, color]),
     circle: (x: number, y: number, radius: number, color: number) => drawCommands.push(['circle', x, y, radius, color]),
     line: (x1: number, y1: number, x2: number, y2: number, width: number, color: number) => drawCommands.push(['line', x1, y1, x2, y2, width, color]),
+    ellipse: (x: number, y: number, radiusX: number, radiusY: number, color: number) => drawCommands.push(['ellipse', x, y, radiusX, radiusY, color]),
+    round_rect: (x: number, y: number, w: number, h: number, radius: number, color: number) => drawCommands.push(['round_rect', x, y, w, h, radius, color]),
+    triangle: (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, color: number) => drawCommands.push(['triangle', x1, y1, x2, y2, x3, y3, color]),
+    arc: (cx: number, cy: number, radius: number, startAngle: number, endAngle: number, width: number, color: number) => drawCommands.push(['arc', cx, cy, radius, startAngle, endAngle, width, color]),
+    polygon: (points: ArrayLike<number>, color: number) => drawCommands.push(['polygon', points, color]),
     text: (value: unknown, x: number, y: number, size: number, color: number) => drawCommands.push(['text', format(value), x, y, size, color]),
     screen_width: () => input.width,
     screen_height: () => input.height,
+  },
+  mathx: mathxApi,
+  stats: statsApi,
+  colorx: colorxApi,
+  ui: {
+    ui_button: (id: string, label: string, x: number, y: number): boolean => {
+      uiCommands.push(['button', id, label, x, y]);
+      const state = input.ui[id];
+      return Boolean(state && state.kind === 'button' && state.value === true);
+    },
+    ui_slider: (id: string, label: string, x: number, y: number, width: number, min: number, max: number, initial?: number): number => {
+      const lo = Number(min);
+      const hi = Number(max);
+      const fallback = initial === undefined ? lo : Number(initial);
+      uiCommands.push(['slider', id, label, x, y, width, lo, hi, fallback]);
+      const state = input.ui[id];
+      if (state && state.kind === 'slider') {
+        const value = Number(state.value);
+        if (Number.isFinite(value)) return value;
+      }
+      return fallback;
+    },
+    ui_checkbox: (id: string, label: string, x: number, y: number, initial = false): boolean => {
+      uiCommands.push(['checkbox', id, label, x, y, Boolean(initial)]);
+      const state = input.ui[id];
+      if (state && state.kind === 'checkbox') return Boolean(state.value);
+      return Boolean(initial);
+    },
   },
   audio: {
     tone: (frequency: number, duration: number, volume = 0.08, wave = 'sine') => audioCommands.push(['tone', frequency, duration, volume, wave]),

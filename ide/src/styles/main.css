@@ -701,6 +701,70 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 }
 .preview-toolbar button:hover { color: #e3f0e8; background: #1a2c25; border-color: #4b6b5b; }
 
+/* 即时模式 UI 控件层：容器不拦截指针，只有具体控件可交互。 */
+.vectra-ui-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.v-ui-button {
+  position: absolute;
+  pointer-events: auto;
+  font: 11px "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #dcebe2;
+  background: linear-gradient(180deg, #16271f 0%, #0f1d17 100%);
+  border: 1px solid #40604f;
+  border-radius: 4px;
+  padding: 6px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #00000045;
+  transition: background .12s, border-color .12s, transform .05s;
+}
+.v-ui-button:hover { background: #1c3328; border-color: #6f9a82; }
+.v-ui-button:active { transform: translateY(1px); background: #234233; }
+.v-ui-button:focus-visible { outline: 2px solid #83c9ad; outline-offset: 1px; }
+.v-ui-slider {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  background: #0d1815e8;
+  border: 1px solid #2c4237;
+  box-shadow: 0 2px 10px #00000040;
+  backdrop-filter: blur(6px);
+}
+.v-ui-label { font: 11px "Segoe UI", "Microsoft YaHei", sans-serif; color: #c4d6cb; white-space: nowrap; }
+.v-ui-range { flex: 1 1 auto; min-width: 60px; accent-color: #83c9ad; cursor: pointer; }
+.v-ui-value {
+  min-width: 34px;
+  text-align: right;
+  font: 10px var(--mono);
+  color: #8fd8b8;
+  background: #07100d;
+  border: 1px solid #1d3128;
+  border-radius: 3px;
+  padding: 2px 5px;
+}
+.v-ui-check {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 11px "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #dcebe2;
+  padding: 6px 11px;
+  border-radius: 4px;
+  background: #0d1815e8;
+  border: 1px solid #2c4237;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #00000040;
+  user-select: none;
+}
+.v-ui-check:hover { border-color: #4b6b5b; }
+.v-ui-check input { margin: 0; accent-color: #83c9ad; cursor: pointer; }
+
 /* 状态栏：保留状态色，而不是整条使用高饱和背景。 */
 .statusbar {
   display: flex;

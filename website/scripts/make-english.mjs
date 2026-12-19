@@ -166,6 +166,15 @@ const dictionary = new Map(Object.entries({
   '下载完成后在浏览器本地自动计算并核对 SHA256，无需再手动打开命令行。': 'After completion, SHA256 is computed and verified locally in the browser — no command line required.',
   '主线路连接停滞或中断时自动切换到经过完整哈希验证的镜像，也保留浏览器原生下载与手动镜像入口。': 'If the primary connection stalls or drops, the download automatically switches to the fully hash-verified mirror; native browser download and manual mirror links remain available.',
   '中英文官网同步更新下载指引、SmartScreen 说明与移动端体验。': 'Chinese and English sites both receive updated download guidance, SmartScreen notes, and mobile improvements.',
+  '更多扩展库：数学、统计、颜色与即时控件': 'More extension libraries: math, statistics, color, and immediate-mode controls',
+  'Vectra 0.2 新增四个扩展库，覆盖确定性随机与噪声、数组统计、颜色工具和浮在画布上的即时控件。每张卡片都可以一键带入 IDE 直接运行。': 'Vectra 0.2 adds four extension libraries covering seeded randomness and noise, array statistics, color tools, and immediate-mode controls that float over the canvas. Every card opens directly in the web IDE and runs.',
+  '完整函数签名与参数说明见 IDE 左侧「库与 API」面板。扩展库需要显式导入，例如 <code>import mathx;</code>；<code>core</code> 基础函数无需导入。': 'For complete signatures and parameters, open the “Libraries & APIs” panel on the left side of the IDE. Extension libraries must be imported explicitly, for example <code>import mathx;</code>; core functions need no import.',
+  'v0.2.0 库更新': 'v0.2.0 Library update',
+  '新增 mathx、stats、colorx 与 ui 四个扩展库': 'Four new extension libraries: mathx, stats, colorx, and ui',
+  '<li><strong>mathx：</strong>确定性种子随机与整数区间、高斯分布、一维 / 二维值噪声、区间重映射、smoothstep 平滑与帧率无关阻尼。</li>': '<li><strong>mathx:</strong> seeded random integers, Gaussian sampling, 1D/2D value noise, range remapping, smoothstep, and frame-rate-independent damping.</li>',
+  '<li><strong>stats：</strong>数组求和、均值、中位数、方差、标准差、最值、数值排序、查找、点积与前缀和；只读统计不修改原数组。</li>': '<li><strong>stats:</strong> array sum, mean, median, variance, standard deviation, extrema, numeric sorting, lookup, dot products, and prefix sums; read-only statistics leave the input unchanged.</li>',
+  '<li><strong>colorx 与 draw：</strong>RGB / HSL 颜色构造、混合与明暗调整；draw 新增椭圆、圆角矩形、三角形、圆弧与多边形图元。</li>': '<li><strong>colorx and draw:</strong> build colors from RGB/HSL and mix, lighten, or darken them; draw adds ellipses, rounded rectangles, triangles, arcs, and polygons.</li>',
+  '<li><strong>ui：</strong>与帧循环契合的即时模式按钮、滑块与复选框，控件直接浮在预览画布上，点击与拖动按帧读取。</li>': '<li><strong>ui:</strong> immediate-mode buttons, sliders, and checkboxes aligned with the frame loop; controls float over the preview canvas and report clicks and drags per frame.</li>',
 }));
 
 // 单独处理含动态空格的文案。

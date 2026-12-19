@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f3f5f2" />
   <title>Vectra — Code in motion</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="../assets/site.css?v=20261218-2" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261221-1" />
   <script src="../assets/vendor/gsap.min.js?v=3.13.0" defer></script>
   <script src="../assets/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
   <script src="../assets/release.js?v=20261218-2" defer></script>
-  <script src="../assets/site.js?v=20261218-2" defer></script>
+  <script src="../assets/site.js?v=20261221-1" defer></script>
   <script src="../assets/animations.js?v=20261218-2" defer></script>
   <link rel="alternate" hreflang="zh-CN" href="../index.html" />
   <link rel="alternate" hreflang="en" href="./index.html" />
@@ -239,6 +239,15 @@
             <p>Browsers require a user gesture before playing audio: click the preview once, then trigger <code>tone()</code>. Drawing and 3D functions require <code>import draw;</code> and <code>import three;</code>. Legacy <code>.chi</code> files remain importable; new files use <code>.vct</code>.</p>
           </div>
         </details>
+
+        <div class="library-showcase">
+          <div class="library-showcase-head">
+            <h3>More extension libraries: math, statistics, color, and immediate-mode controls</h3>
+            <p>Vectra 0.2 adds four extension libraries covering seeded randomness and noise, array statistics, color tools, and immediate-mode controls that float over the canvas. Every card opens directly in the web IDE and runs.</p>
+          </div>
+          <div class="library-grid" id="library-grid"></div>
+          <p class="library-note">For complete signatures and parameters, open the “Libraries & APIs” panel on the left side of the IDE. Extension libraries must be imported explicitly, for example <code>import mathx;</code>; core functions need no import.</p>
+        </div>
       </div>
     </section>
 
@@ -281,6 +290,16 @@
           </div>
         </div>
         <div class="feed" id="update-feed">
+          <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-21">2026.12.21</time><span class="badge badge-blue">v0.2.0 Library update</span></div>
+            <h3>Four new extension libraries: mathx, stats, colorx, and ui</h3>
+            <ul>
+              <li><strong>mathx:</strong> seeded random integers, Gaussian sampling, 1D/2D value noise, range remapping, smoothstep, and frame-rate-independent damping.</li>
+              <li><strong>stats:</strong> array sum, mean, median, variance, standard deviation, extrema, numeric sorting, lookup, dot products, and prefix sums; read-only statistics leave the input unchanged.</li>
+              <li><strong>colorx and draw:</strong> build colors from RGB/HSL and mix, lighten, or darken them; draw adds ellipses, rounded rectangles, triangles, arcs, and polygons.</li>
+              <li><strong>ui:</strong> immediate-mode buttons, sliders, and checkboxes aligned with the frame loop; controls float over the preview canvas and report clicks and drags per frame.</li>
+            </ul>
+          </article>
           <article class="update-entry" data-type="release">
             <div class="update-meta"><time datetime="2026-12-18">2026.12.18</time><span class="badge badge-blue">Website update</span></div>
             <h3>Download upgrade: live progress, automatic verification, mirror fallback</h3>

@@ -287,7 +287,7 @@ class Generator {
       const object = library === 'three' ? '__three'
         : library === 'draw' ? '__draw'
           : library === 'audio' ? '__audio'
-            : library === 'input' ? '__input' : `__host.${JSON.stringify(library)}`;
+            : library === 'input' ? '__input' : `__host[${JSON.stringify(library)}]`;
       const method = library === 'three' ? name.replace(/^d3_/, '') : name;
       return `${object}.${method}(${callArgs})`;
     }

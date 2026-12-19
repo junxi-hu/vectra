@@ -301,6 +301,197 @@
 
   renderLesson('hello');
 
+  /* 0.2 扩展库展示：中英双语文案 + 可一键带入 IDE 的真实示例。 */
+  const libraryShowcase = [
+    {
+      id: 'mathx', name: 'MathX', importLine: 'import mathx;', version: 'v1.0', color: '#7d9bd6',
+      description: {
+        zh: '确定性种子随机、高斯采样、一维 / 二维值噪声与平滑阻尼插值，适合生成粒子、地形和有机运动。',
+        en: 'Seeded randomness, Gaussian samples, 1D/2D value noise, smoothing and frame-rate-independent damping for particles, terrain, and organic motion.',
+      },
+      functions: ['seed_rng', 'rand_int', 'rand_norm', 'noise1', 'noise2', 'map_range', 'smoothstep', 'damp', 'to_degrees', 'to_radians'],
+      file: 'mathx-noise-field.vct',
+      code: `import draw;
+import mathx;
+
+fn main() {
+  seed_rng(7);
+  let phase: float[] = array(22);
+  for (let i = 0; i < 22; i = i + 1) {
+    phase[i] = rand_norm(0.0, 1.0);
+  }
+  while (true) {
+    let dt = frame();
+    clear(0x0b1118);
+    let t = time() * 0.5;
+    for (let i = 0; i < 22; i = i + 1) {
+      let x = 28.0 + float(i) * 16.0;
+      let y = 190.0 + noise2(float(i) * 0.35, t) * 80.0 + phase[i] * 12.0;
+      let radius = 4.0 + abs(phase[i]) * 3.0;
+      circle(x, y, radius, 0x7d9bd6);
+    }
+  }
+}
+`,
+    },
+    {
+      id: 'stats', name: 'Stats', importLine: 'import stats;', version: 'v1.0', color: '#56b6c2',
+      description: {
+        zh: '面向连续数值数组的聚合、排序、查找、点积与前缀和。均值 / 中位数等只读统计不会改动原数组。',
+        en: 'Aggregation, sorting, lookup, dot products, and prefix sums for numeric arrays. Read-only statistics such as mean and median never mutate the input.',
+      },
+      functions: ['arr_sum', 'arr_mean', 'arr_median', 'arr_variance', 'arr_std', 'arr_min', 'arr_max', 'arr_sort', 'arr_contains', 'arr_cumsum'],
+      file: 'stats-summary.vct',
+      code: `import stats;
+
+fn main() {
+  let a: float[] = array(8);
+  for (let i = 0; i < 8; i = i + 1) {
+    a[i] = float(i * i + 1);
+  }
+  print("data", a);
+  print("sum", arr_sum(a));
+  print("mean", arr_mean(a));
+  print("median", arr_median(a));
+  print("std", arr_std(a));
+  let ordered = arr_sort(arr_copy(a));
+  print("sorted", ordered);
+  print("dot", arr_dot(a, ordered));
+}
+`,
+    },
+    {
+      id: 'colorx', name: 'ColorX + Draw', importLine: 'import colorx;', version: 'v1.0', color: '#e06c75',
+      description: {
+        zh: '用 RGB / HSL 构造 0xRRGGBB 颜色并混合、调亮、调暗；draw 同步新增椭圆、圆角矩形、三角形、圆弧和多边形。',
+        en: 'Build 0xRRGGBB colors from RGB/HSL and mix, lighten, or darken them. Draw also gains ellipses, rounded rectangles, triangles, arcs, and polygons.',
+      },
+      functions: ['color_rgb', 'color_hsl', 'color_mix', 'color_lighten', 'color_darken', 'ellipse', 'round_rect', 'triangle', 'arc', 'polygon'],
+      file: 'colorx-shapes.vct',
+      code: `import draw;
+import colorx;
+
+fn main() {
+  clear(0x0b1118);
+  for (let i = 0; i < 12; i = i + 1) {
+    let t = float(i) / 11.0;
+    let c = color_hsl(190.0 + t * 130.0, 0.68, 0.55);
+    round_rect(20.0 + t * 310.0, 34.0, 20.0, 64.0, 6.0, c);
+  }
+  arc(350.0, 140.0, 20.0, 0.2, 5.4, 4.0, 0xe5c07b);
+  ellipse(82.0, 178.0, 56.0, 28.0, color_lighten(0xe06c75, 0.22));
+  triangle(158.0, 302.0, 228.0, 202.0, 298.0, 302.0, color_mix(0x79aecb, 0xc678dd, 0.55));
+  let pts: float[] = array(10);
+  pts[0] = 300.0; pts[1] = 168.0;
+  pts[2] = 348.0; pts[3] = 150.0;
+  pts[4] = 380.0; pts[5] = 196.0;
+  pts[6] = 344.0; pts[7] = 238.0;
+  pts[8] = 302.0; pts[9] = 220.0;
+  polygon(pts, color_darken(0x83c9ad, 0.1));
+}
+`,
+    },
+    {
+      id: 'ui', name: 'UI Controls', importLine: 'import ui;', version: 'v1.0', color: '#c678dd',
+      description: {
+        zh: '即时模式按钮、滑块与复选框：每帧重新声明控件，返回值就是当前交互状态，与 frame() 帧循环天然契合。',
+        en: 'Immediate-mode buttons, sliders, and checkboxes. Redeclare controls every frame and read their current state directly inside the frame loop.',
+      },
+      functions: ['ui_button', 'ui_slider', 'ui_checkbox'],
+      file: 'ui-controls.vct',
+      code: `import draw;
+import colorx;
+import ui;
+
+fn main() {
+  let count = 0;
+  while (true) {
+    let dt = frame();
+    clear(0x0b1118);
+    let hue = ui_slider("hue", "Hue", 24.0, 24.0, 220.0, 0.0, 360.0, 190.0);
+    let pulse = ui_checkbox("pulse", "Pulse", 24.0, 64.0, true);
+    if (ui_button("add", "Add pulse", 24.0, 98.0)) {
+      count = count + 1;
+    }
+    let radius = 24.0 + min(float(count) * 5.0, 40.0) + hue * 0.05;
+    if (pulse) {
+      radius = radius + sin(time() * 3.0) * 6.0;
+    }
+    circle(200.0, 240.0, radius, color_hsl(hue, 0.68, 0.58));
+  }
+}
+`,
+    },
+  ];
+
+  const libraryGrid = $('#library-grid');
+  if (libraryGrid) {
+    const ideBase = $('#open-lesson-ide')?.getAttribute('href') || './ide/index.html';
+    const encodeSource = (code) => {
+      const bytes = new TextEncoder().encode(code);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    };
+
+    libraryShowcase.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'library-card';
+      card.style.setProperty('--lib-color', item.color);
+
+      const head = document.createElement('header');
+      head.className = 'lib-card-head';
+      const dot = document.createElement('span');
+      dot.className = 'lib-dot';
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('h4');
+      title.textContent = item.name;
+      const importCode = document.createElement('code');
+      importCode.textContent = item.importLine;
+      titleWrap.append(title, importCode);
+      const version = document.createElement('span');
+      version.className = 'lib-version';
+      version.textContent = item.version;
+      head.append(dot, titleWrap, version);
+
+      const description = document.createElement('p');
+      description.className = 'lib-desc';
+      description.textContent = english ? item.description.en : item.description.zh;
+
+      const functions = document.createElement('div');
+      functions.className = 'lib-functions';
+      item.functions.forEach((name) => {
+        const chip = document.createElement('code');
+        chip.textContent = name;
+        functions.appendChild(chip);
+      });
+
+      const pre = document.createElement('pre');
+      pre.className = 'lib-code';
+      const codeEl = document.createElement('code');
+      codeEl.innerHTML = highlight(item.code);
+      pre.appendChild(codeEl);
+
+      const actions = document.createElement('div');
+      actions.className = 'lib-actions';
+      const runButton = document.createElement('button');
+      runButton.type = 'button';
+      runButton.className = 'button button-primary lib-run';
+      runButton.textContent = english ? 'Run in IDE' : '在 IDE 中运行';
+      runButton.addEventListener('click', () => {
+        const hash = `#name=${encodeURIComponent(item.file)}&code=${encodeSource(item.code)}`;
+        window.open(`${ideBase.split('#')[0]}${hash}`, '_blank', 'noopener');
+      });
+      actions.appendChild(runButton);
+
+      card.append(head, description, functions, pre, actions);
+      libraryGrid.appendChild(card);
+    });
+  }
+
   /* 更新筛选 */
   $$('.filter-button').forEach((button) => {
     button.addEventListener('click', () => {

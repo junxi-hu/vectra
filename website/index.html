@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f3f5f2" />
   <title>Vectra — 让代码直接驱动画面</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/site.css?v=20261218-2" />
+  <link rel="stylesheet" href="assets/site.css?v=20261221-1" />
   <script src="assets/vendor/gsap.min.js?v=3.13.0" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
   <script src="assets/release.js?v=20261218-2" defer></script>
-  <script src="assets/site.js?v=20261218-2" defer></script>
+  <script src="assets/site.js?v=20261221-1" defer></script>
   <script src="assets/animations.js?v=20261218-2" defer></script>
 </head>
 <body>
@@ -237,6 +237,15 @@
             <p>浏览器要求先有用户交互才能播放声音：先点击一次预览区，再触发 <code>tone()</code>。绘图和 3D 函数需要对应的 <code>import draw;</code> 或 <code>import three;</code>。旧的 <code>.chi</code> 文件仍可导入，新文件统一使用 <code>.vct</code>。</p>
           </div>
         </details>
+
+        <div class="library-showcase">
+          <div class="library-showcase-head">
+            <h3>更多扩展库：数学、统计、颜色与即时控件</h3>
+            <p>Vectra 0.2 新增四个扩展库，覆盖确定性随机与噪声、数组统计、颜色工具和浮在画布上的即时控件。每张卡片都可以一键带入 IDE 直接运行。</p>
+          </div>
+          <div class="library-grid" id="library-grid"></div>
+          <p class="library-note">完整函数签名与参数说明见 IDE 左侧「库与 API」面板。扩展库需要显式导入，例如 <code>import mathx;</code>；<code>core</code> 基础函数无需导入。</p>
+        </div>
       </div>
     </section>
 
@@ -279,6 +288,16 @@
           </div>
         </div>
         <div class="feed" id="update-feed">
+          <article class="update-entry" data-type="release">
+            <div class="update-meta"><time datetime="2026-12-21">2026.12.21</time><span class="badge badge-blue">v0.2.0 库更新</span></div>
+            <h3>新增 mathx、stats、colorx 与 ui 四个扩展库</h3>
+            <ul>
+              <li><strong>mathx：</strong>确定性种子随机与整数区间、高斯分布、一维 / 二维值噪声、区间重映射、smoothstep 平滑与帧率无关阻尼。</li>
+              <li><strong>stats：</strong>数组求和、均值、中位数、方差、标准差、最值、数值排序、查找、点积与前缀和；只读统计不修改原数组。</li>
+              <li><strong>colorx 与 draw：</strong>RGB / HSL 颜色构造、混合与明暗调整；draw 新增椭圆、圆角矩形、三角形、圆弧与多边形图元。</li>
+              <li><strong>ui：</strong>与帧循环契合的即时模式按钮、滑块与复选框，控件直接浮在预览画布上，点击与拖动按帧读取。</li>
+            </ul>
+          </article>
           <article class="update-entry" data-type="release">
             <div class="update-meta"><time datetime="2026-12-18">2026.12.18</time><span class="badge badge-blue">官网更新</span></div>
             <h3>下载体验升级：实时进度、自动校验与镜像兜底</h3>
